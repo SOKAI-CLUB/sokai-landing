@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FaAndroid, FaApple } from "react-icons/fa";
 import { FaInstagram, FaTiktok, FaXTwitter, FaYoutube } from "react-icons/fa6";
 
@@ -53,10 +53,21 @@ const KIT_PROMO = {
   active: true,
   campaign: "black-friday-kit",
   label: "Black Friday",
-  price: { fr: "79,99 €", en: "$79.99" },
-  compareAt: { fr: "159,98 €", en: "$159.98" },
+  price: { fr: "50 €", en: "$79.99" },
+  compareAt: { fr: "100 €", en: "$159.98" },
   discount: { fr: "−50 %", en: "−50%" },
 };
+
+/** Les 3 vidéos « Découvrez-le en action » de la fiche produit, servies par le CDN du shop. */
+const SHOP_VIDEO_CDN = "https://shop.sokai.club/cdn/shop";
+const KIT_VIDEOS = [
+  { id: "96683bd5a8774a7583109328e14f03bf", file: "HD-1080p-2.5Mbps-97133956" },
+  { id: "5ddf4b5ccd9d466ea55f3e9526d85e26", file: "HD-1080p-2.5Mbps-97133958" },
+  { id: "461ddcf4ef6e48fea91c4ba146e216f8", file: "HD-1080p-2.5Mbps-97310308" },
+].map(({ id, file }) => ({
+  src: `${SHOP_VIDEO_CDN}/videos/c/vp/${id}/${id}.${file}.mp4`,
+  poster: `${SHOP_VIDEO_CDN}/files/preview_images/${id}.thumbnail.0000000000_600x.jpg`,
+}));
 
 const getKitUrl = (locale: Locale, placement: string) =>
   `https://shop.sokai.club${locale === "fr" ? "/fr" : ""}/products/smart-soccer-training-mat` +
@@ -479,6 +490,46 @@ function PromoBar({ locale }: { locale: Locale }) {
   );
 }
 
+function KitVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  // Lecture uniquement quand la vidéo est à l'écran : rien n'est téléchargé avant.
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || reduceMotion) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          video.play().catch(() => undefined);
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.35 },
+    );
+
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [reduceMotion]);
+
+  return (
+    <video
+      ref={ref}
+      className="kit-drop__video"
+      src={src}
+      poster={poster}
+      aria-label={label}
+      muted
+      loop
+      playsInline
+      preload="none"
+      controls={Boolean(reduceMotion)}
+    />
+  );
+}
+
 function KitPromo({ locale }: { locale: Locale }) {
   const reduceMotion = useReducedMotion();
   const kitUrl = getKitUrl(locale, "kit-section");
@@ -627,6 +678,31 @@ function KitPromo({ locale }: { locale: Locale }) {
             <li><Truck size={16} /> {tx(locale, "Expédié sous 24 h ouvrées", "Ships within 24 business hours")}</li>
           </ul>
         </div>
+      </div>
+
+      <div className="section-shell kit-drop__action">
+        <h3>{tx(locale, "Découvrez-le en action", "See it in action")}</h3>
+        <ul className="kit-drop__videos">
+          {KIT_VIDEOS.map((video, index) => (
+            <motion.li
+              key={video.src}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ delay: index * 0.1, duration: 0.5 }}
+            >
+              <KitVideo
+                src={video.src}
+                poster={video.poster}
+                label={tx(
+                  locale,
+                  `Un enfant s'entraîne avec le kit SOKAI, vidéo ${index + 1} sur ${KIT_VIDEOS.length}`,
+                  `A kid training with the SOKAI kit, video ${index + 1} of ${KIT_VIDEOS.length}`,
+                )}
+              />
+            </motion.li>
+          ))}
+        </ul>
       </div>
     </section>
   );
