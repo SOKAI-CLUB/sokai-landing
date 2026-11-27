@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "(FR|BE)"
+        }
+      ],
+      "destination": "/fr",
+      "permanent": false
+    }
+  ]
+}
