@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
+  Backpack,
   BarChart3,
   CalendarDays,
   Check,
@@ -11,17 +12,21 @@ import {
   Download,
   Dumbbell,
   Flame,
+  Footprints,
   Gauge,
   Goal,
+  LayoutGrid,
   LineChart,
   Mail,
   Menu,
   Play,
   ShieldCheck,
+  ShoppingBag,
   Smartphone,
   Sparkles,
   Target,
   Trophy,
+  Truck,
   Users,
   X,
   Zap,
@@ -38,6 +43,24 @@ const DEMO_URL = "https://calendly.com/makses/sokai";
 export type Locale = "fr" | "en";
 
 const tx = (locale: Locale, fr: string, en: string) => (locale === "fr" ? fr : en);
+
+/**
+ * Promo du kit SOKAI (boutique Shopify shop.sokai.club).
+ * Passer `active` à false pour retirer le bandeau, les CTA et la section d'un coup.
+ * Prix et remise : à garder alignés avec la fiche produit du shop.
+ */
+const KIT_PROMO = {
+  active: true,
+  campaign: "black-friday-kit",
+  label: "Black Friday",
+  price: { fr: "79,99 €", en: "$79.99" },
+  compareAt: { fr: "159,98 €", en: "$159.98" },
+  discount: { fr: "−50 %", en: "−50%" },
+};
+
+const getKitUrl = (locale: Locale, placement: string) =>
+  `https://shop.sokai.club${locale === "fr" ? "/fr" : ""}/products/smart-soccer-training-mat` +
+  `?utm_source=sokai.club&utm_medium=landing&utm_campaign=${KIT_PROMO.campaign}&utm_content=${placement}`;
 
 const getAppStoreUrl = (locale: Locale) =>
   locale === "fr"
@@ -285,6 +308,7 @@ function Nav({ locale }: { locale: Locale }) {
 
   return (
     <header className="site-nav">
+      {KIT_PROMO.active && <PromoBar locale={locale} />}
       <div className="nav-shell">
         <Link
           href="#top"
@@ -299,6 +323,11 @@ function Nav({ locale }: { locale: Locale }) {
           className="nav-links"
           aria-label={tx(locale, "Navigation principale", "Main navigation")}
         >
+          {KIT_PROMO.active && (
+            <Link href="#kit" className="nav-links__kit">
+              {tx(locale, "Le kit", "The kit")} <em>{KIT_PROMO.discount[locale]}</em>
+            </Link>
+          )}
           <Link href="#players">{tx(locale, "Pour les joueurs", "For your child")}</Link>
           <Link href="#clubs">{tx(locale, "Pour les clubs", "For clubs")}</Link>
           <Link href="#offers">{tx(locale, "Les offres", "Plans")}</Link>
@@ -320,10 +349,44 @@ function Nav({ locale }: { locale: Locale }) {
               </motion.a>
             )}
           </AnimatePresence>
-          <a className="nav-cta" href={DOWNLOAD_URL} target="_blank" rel="noreferrer">
-            <span>{tx(locale, "Télécharger l'app", "Download the app")}</span><ArrowRight size={17} />
-          </a>
+          {KIT_PROMO.active ? (
+            <>
+              <a
+                className="nav-cta nav-cta--ghost"
+                href={DOWNLOAD_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span>{tx(locale, "Télécharger l'app", "Download the app")}</span>
+              </a>
+              <a
+                className="nav-cta nav-cta--kit"
+                href={getKitUrl(locale, "nav")}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <ShoppingBag size={17} />
+                <span>{tx(locale, "Acheter le kit", "Buy the kit")}</span>
+              </a>
+            </>
+          ) : (
+            <a className="nav-cta" href={DOWNLOAD_URL} target="_blank" rel="noreferrer">
+              <span>{tx(locale, "Télécharger l'app", "Download the app")}</span><ArrowRight size={17} />
+            </a>
+          )}
         </div>
+
+        {KIT_PROMO.active && (
+          <a
+            className="nav-kit-mobile"
+            href={getKitUrl(locale, "nav-mobile")}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <ShoppingBag size={16} />
+            {tx(locale, "Acheter le kit", "Buy the kit")}
+          </a>
+        )}
 
         <button
           className="nav-menu"
@@ -348,6 +411,18 @@ function Nav({ locale }: { locale: Locale }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
           >
+            {KIT_PROMO.active && (
+              <a
+                className="mobile-nav__kit"
+                href={getKitUrl(locale, "mobile-nav")}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <ShoppingBag size={17} />
+                {tx(locale, "Acheter le kit", "Buy the kit")}
+                <em>{KIT_PROMO.discount[locale]}</em>
+              </a>
+            )}
             <Link href="#players" onClick={() => setOpen(false)}>
               {tx(locale, "Pour les joueurs", "For your child")}
             </Link>
@@ -370,6 +445,193 @@ function Nav({ locale }: { locale: Locale }) {
   );
 }
 
+function PromoBar({ locale }: { locale: Locale }) {
+  const items = [
+    `${KIT_PROMO.label} ${KIT_PROMO.discount[locale]}`,
+    tx(locale, `Le kit SOKAI à ${KIT_PROMO.price.fr}`, `The SOKAI kit for ${KIT_PROMO.price.en}`),
+    tx(locale, "1 an d'application inclus", "1 year of the app included"),
+    tx(locale, "Acheter le kit →", "Buy the kit →"),
+  ];
+
+  return (
+    <a
+      className="promo-bar"
+      href={getKitUrl(locale, "promo-bar")}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={tx(
+        locale,
+        `${KIT_PROMO.label} : le kit SOKAI à ${KIT_PROMO.discount.fr}. Acheter le kit.`,
+        `${KIT_PROMO.label}: the SOKAI kit at ${KIT_PROMO.discount.en}. Buy the kit.`,
+      )}
+    >
+      <div className="promo-bar__track" aria-hidden="true">
+        {[0, 1, 2, 3].map((copy) =>
+          items.map((item) => (
+            <span key={`${copy}-${item}`}>
+              {item}
+              <i>✦</i>
+            </span>
+          )),
+        )}
+      </div>
+    </a>
+  );
+}
+
+function KitPromo({ locale }: { locale: Locale }) {
+  const reduceMotion = useReducedMotion();
+  const kitUrl = getKitUrl(locale, "kit-section");
+
+  const boxItems = [
+    {
+      icon: LayoutGrid,
+      title: tx(locale, "Le tapis d'entraînement", "The training mat"),
+      copy: tx(locale, "60 × 90 cm, zones et lignes imprimées", "60 × 90 cm, printed zones and lines"),
+    },
+    {
+      icon: Footprints,
+      title: tx(locale, "Les chaussettes Pro Grip", "Pro Grip socks"),
+      copy: tx(locale, "Pour une bonne adhérence sur le tapis", "For solid grip on the mat"),
+    },
+    {
+      icon: Backpack,
+      title: tx(locale, "Le sac de transport", "The carry bag"),
+      copy: tx(locale, "Le tapis s'enroule et se range dedans", "The mat rolls up and stores inside"),
+    },
+    {
+      icon: Smartphone,
+      title: tx(locale, "1 an d'application SOKAI", "1 year of the SOKAI app"),
+      copy: tx(locale, "Séances guidées, niveaux et suivi", "Guided sessions, levels and tracking"),
+    },
+  ];
+
+  return (
+    <section className="kit-drop" id="kit" aria-labelledby="kit-title">
+      <span className="kit-drop__ghost" aria-hidden="true">{KIT_PROMO.discount.en}</span>
+
+      <div className="section-shell kit-drop__inner">
+        <motion.div
+          className="kit-drop__head"
+          initial={{ opacity: 0, y: 26 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.55 }}
+        >
+          <span className="kit-drop__tag">
+            <span className="kit-drop__tag-dot" />
+            {KIT_PROMO.label} · {tx(locale, "en ce moment", "on now")}
+          </span>
+          <h2 id="kit-title">
+            {tx(locale, "Le kit SOKAI.", "The SOKAI kit.")}
+            <span>{tx(locale, "À moitié prix.", "Half price.")}</span>
+          </h2>
+          <p className="kit-drop__lead">
+            {tx(
+              locale,
+              "Tout ce qu'il faut pour s'entraîner à la maison, dans une seule boîte. On déroule le tapis, on ouvre l'app, et la séance commence.",
+              "Everything needed to train at home, in one box. Unroll the mat, open the app, and the session starts.",
+            )}
+          </p>
+        </motion.div>
+
+        <div className="kit-drop__visual">
+          <motion.div
+            className="kit-drop__card"
+            initial={{ opacity: 0, y: 40, rotate: 7 }}
+            whileInView={{ opacity: 1, y: 0, rotate: 2.5 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Image
+              src="/kit-sokai.webp"
+              alt={tx(
+                locale,
+                "Le kit SOKAI : tapis d'entraînement, chaussettes grip, sac de transport et application",
+                "The SOKAI kit: training mat, grip socks, carry bag and app",
+              )}
+              width={1122}
+              height={1402}
+              sizes="(max-width: 900px) 78vw, 440px"
+            />
+          </motion.div>
+          <motion.div
+            className="kit-drop__sticker"
+            aria-hidden="true"
+            initial={{ opacity: 0, scale: 0.4, rotate: -40 }}
+            whileInView={{ opacity: 1, scale: 1, rotate: -12 }}
+            viewport={{ once: true, amount: 0.6 }}
+            transition={{ type: "spring", stiffness: 240, damping: 13, delay: 0.3 }}
+          >
+            <small>{KIT_PROMO.label}</small>
+            <strong>{KIT_PROMO.discount.en}</strong>
+          </motion.div>
+          <motion.div
+            className="kit-drop__chip"
+            aria-hidden="true"
+            animate={reduceMotion ? undefined : { y: [0, -8, 0] }}
+            transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <Smartphone size={18} />
+            <span>
+              <strong>{tx(locale, "1 an d'app", "1 year of app")}</strong>{" "}
+              {tx(locale, "inclus", "included")}
+            </span>
+          </motion.div>
+        </div>
+
+        <div className="kit-drop__body">
+          <ul className="kit-drop__box" aria-label={tx(locale, "Dans le kit", "In the kit")}>
+            {boxItems.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <motion.li
+                  key={item.title}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.5 }}
+                  transition={{ delay: index * 0.07 }}
+                >
+                  <span className="kit-drop__box-icon" aria-hidden="true">
+                    <Icon size={20} strokeWidth={2.2} />
+                  </span>
+                  <span>
+                    <strong>{item.title}</strong>
+                    <small>{item.copy}</small>
+                  </span>
+                </motion.li>
+              );
+            })}
+          </ul>
+
+          <div className="kit-drop__buy">
+            <div className="kit-drop__price">
+              <span className="kit-drop__price-now">{KIT_PROMO.price[locale]}</span>
+              <span className="kit-drop__price-meta">
+                <s>
+                  <span className="sr-only">{tx(locale, "Prix habituel : ", "Regular price: ")}</span>
+                  {KIT_PROMO.compareAt[locale]}
+                </s>
+                <em>{KIT_PROMO.discount[locale]}</em>
+              </span>
+            </div>
+            <a className="kit-drop__cta" href={kitUrl} target="_blank" rel="noreferrer">
+              <ShoppingBag size={20} />
+              {tx(locale, "Acheter le kit", "Buy the kit")}
+              <ArrowRight size={19} />
+            </a>
+          </div>
+
+          <ul className="kit-drop__trust">
+            <li><ShieldCheck size={16} /> {tx(locale, "Satisfait ou remboursé 90 jours", "90-day money-back guarantee")}</li>
+            <li><Truck size={16} /> {tx(locale, "Expédié sous 24 h ouvrées", "Ships within 24 business hours")}</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Hero({ locale }: { locale: Locale }) {
   const reduceMotion = useReducedMotion();
   const appStoreUrl = getAppStoreUrl(locale);
@@ -388,13 +650,25 @@ function Hero({ locale }: { locale: Locale }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65 }}
         >
-          <div className="eyebrow">
-            <span className="eyebrow__dot" /> {tx(
-              locale,
-              "Pensé pour progresser entre deux entraînements collectifs",
-              "Built for the work between team practices",
-            )}
-          </div>
+          {KIT_PROMO.active ? (
+            <a className="eyebrow eyebrow--promo" href="#kit">
+              <span className="eyebrow__badge">{KIT_PROMO.label}</span>
+              {tx(
+                locale,
+                `Le kit SOKAI à ${KIT_PROMO.discount.fr}`,
+                `The SOKAI kit at ${KIT_PROMO.discount.en}`,
+              )}
+              <ArrowRight size={15} />
+            </a>
+          ) : (
+            <div className="eyebrow">
+              <span className="eyebrow__dot" /> {tx(
+                locale,
+                "Pensé pour progresser entre deux entraînements collectifs",
+                "Built for the work between team practices",
+              )}
+            </div>
+          )}
           <h1>
             {tx(locale, "Ce n’est pas le talent.", "It’s not talent.")}
             <span>{tx(locale, "Ce sont les touches de balle.", "It’s touches.")}</span>
@@ -407,6 +681,28 @@ function Hero({ locale }: { locale: Locale }) {
               "SOKAI gives your child 200+ touches in as little as 15 minutes with guided, gamified training at home—without turning you into the coach.",
             )}
           </p>
+
+          {KIT_PROMO.active && (
+            <div className="hero__kit">
+              <a
+                className="hero-kit-cta"
+                href={getKitUrl(locale, "hero")}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <ShoppingBag size={20} />
+                <span>{tx(locale, "Acheter le kit", "Buy the kit")}</span>
+                <span className="hero-kit-cta__price">
+                  <strong>{KIT_PROMO.price[locale]}</strong>
+                  <s>
+                    <span className="sr-only">{tx(locale, "au lieu de ", "instead of ")}</span>
+                    {KIT_PROMO.compareAt[locale]}
+                  </s>
+                </span>
+                <ArrowRight size={18} />
+              </a>
+            </div>
+          )}
 
           <div
             className="hero__paths"
@@ -1050,7 +1346,27 @@ function FaqAndCta({ locale }: { locale: Locale }) {
             )}</h2>
           </div>
           <div className="final-cta__actions">
-            <a className="primary-action" href={DOWNLOAD_URL} target="_blank" rel="noreferrer">
+            {KIT_PROMO.active && (
+              <a
+                className="primary-action"
+                href={getKitUrl(locale, "final-cta")}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <ShoppingBag size={19} />
+                {tx(
+                  locale,
+                  `Acheter le kit à ${KIT_PROMO.discount.fr}`,
+                  `Buy the kit at ${KIT_PROMO.discount.en}`,
+                )}
+              </a>
+            )}
+            <a
+              className={KIT_PROMO.active ? "secondary-action" : "primary-action"}
+              href={DOWNLOAD_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
               <Download size={19} /> {tx(locale, "Télécharger SOKAI", "Download SOKAI")}
             </a>
             <a className="secondary-action" href={DEMO_URL} target="_blank" rel="noreferrer">
@@ -1102,9 +1418,10 @@ export default function LandingExperience({ locale }: { locale: Locale }) {
   }, [locale]);
 
   return (
-    <main>
+    <main className={KIT_PROMO.active ? "has-promo" : undefined}>
       <Nav locale={locale} />
       <Hero locale={locale} />
+      {KIT_PROMO.active && <KitPromo locale={locale} />}
       <PlayerStory locale={locale} />
       <ClubSection locale={locale} />
       <FaqAndCta locale={locale} />
