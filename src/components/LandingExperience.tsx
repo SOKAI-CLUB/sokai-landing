@@ -53,8 +53,8 @@ const KIT_PROMO = {
   active: true,
   campaign: "black-friday-kit",
   label: "Black Friday",
-  price: { fr: "50 €", en: "$79.99" },
-  compareAt: { fr: "100 €", en: "$159.98" },
+  price: { fr: "49,99 €", en: "$79.99" },
+  compareAt: { fr: "99,99 €", en: "$159.98" },
   discount: { fr: "−50 %", en: "−50%" },
 };
 
