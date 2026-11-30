@@ -51,8 +51,8 @@ const tx = (locale: Locale, fr: string, en: string) => (locale === "fr" ? fr : e
  */
 const KIT_PROMO = {
   active: true,
-  campaign: "black-friday-kit",
-  label: "Black Friday",
+  campaign: "cyber-monday-kit",
+  label: "Cyber Monday",
   price: { fr: "49,99 €", en: "$79.99" },
   compareAt: { fr: "99,99 €", en: "$159.98" },
   discount: { fr: "−50 %", en: "−50%" },
