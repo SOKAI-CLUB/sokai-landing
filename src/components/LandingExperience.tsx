@@ -48,13 +48,15 @@ const tx = (locale: Locale, fr: string, en: string) => (locale === "fr" ? fr : e
  * Promo du kit SOKAI (boutique Shopify shop.sokai.club).
  * Passer `active` à false pour retirer le bandeau, les CTA et la section d'un coup.
  * Prix et remise : à garder alignés avec la fiche produit du shop.
+ * La boutique a une offre par marché : Offre de Noël en France et en Belgique (page FR),
+ * Cyber Monday ailleurs (page EN).
  */
 const KIT_PROMO = {
   active: true,
-  campaign: "cyber-monday-kit",
-  label: "Cyber Monday",
-  price: { fr: "49,99 €", en: "$79.99" },
-  compareAt: { fr: "99,99 €", en: "$159.98" },
+  campaign: { fr: "noel-kit", en: "cyber-monday-kit" },
+  label: { fr: "Offre de Noël", en: "Cyber Monday" },
+  price: { fr: "59,99 €", en: "$79.99" },
+  compareAt: { fr: "119,98 €", en: "$159.98" },
   discount: { fr: "−50 %", en: "−50%" },
 };
 
@@ -71,7 +73,7 @@ const KIT_VIDEOS = [
 
 const getKitUrl = (locale: Locale, placement: string) =>
   `https://shop.sokai.club${locale === "fr" ? "/fr" : ""}/products/smart-soccer-training-mat` +
-  `?utm_source=sokai.club&utm_medium=landing&utm_campaign=${KIT_PROMO.campaign}&utm_content=${placement}`;
+  `?utm_source=sokai.club&utm_medium=landing&utm_campaign=${KIT_PROMO.campaign[locale]}&utm_content=${placement}`;
 
 const getAppStoreUrl = (locale: Locale) =>
   locale === "fr"
@@ -458,9 +460,10 @@ function Nav({ locale }: { locale: Locale }) {
 
 function PromoBar({ locale }: { locale: Locale }) {
   const items = [
-    `${KIT_PROMO.label} ${KIT_PROMO.discount[locale]}`,
+    `${KIT_PROMO.label[locale]} ${KIT_PROMO.discount[locale]}`,
     tx(locale, `Le kit SOKAI à ${KIT_PROMO.price.fr}`, `The SOKAI kit for ${KIT_PROMO.price.en}`),
     tx(locale, "1 an d'application inclus", "1 year of the app included"),
+    ...(locale === "fr" ? ["Livraison gratuite"] : []),
     tx(locale, "Acheter le kit →", "Buy the kit →"),
   ];
 
@@ -472,8 +475,8 @@ function PromoBar({ locale }: { locale: Locale }) {
       rel="noreferrer"
       aria-label={tx(
         locale,
-        `${KIT_PROMO.label} : le kit SOKAI à ${KIT_PROMO.discount.fr}. Acheter le kit.`,
-        `${KIT_PROMO.label}: the SOKAI kit at ${KIT_PROMO.discount.en}. Buy the kit.`,
+        `${KIT_PROMO.label.fr} : le kit SOKAI à ${KIT_PROMO.discount.fr}. Acheter le kit.`,
+        `${KIT_PROMO.label.en}: the SOKAI kit at ${KIT_PROMO.discount.en}. Buy the kit.`,
       )}
     >
       <div className="promo-bar__track" aria-hidden="true">
@@ -571,7 +574,7 @@ function KitPromo({ locale }: { locale: Locale }) {
         >
           <span className="kit-drop__tag">
             <span className="kit-drop__tag-dot" />
-            {KIT_PROMO.label} · {tx(locale, "en ce moment", "on now")}
+            {KIT_PROMO.label[locale]} · {tx(locale, "en ce moment", "on now")}
           </span>
           <h2 id="kit-title">
             {tx(locale, "Le kit SOKAI.", "The SOKAI kit.")}
@@ -614,7 +617,7 @@ function KitPromo({ locale }: { locale: Locale }) {
             viewport={{ once: true, amount: 0.6 }}
             transition={{ type: "spring", stiffness: 240, damping: 13, delay: 0.3 }}
           >
-            <small>{KIT_PROMO.label}</small>
+            <small>{KIT_PROMO.label[locale]}</small>
             <strong>{KIT_PROMO.discount.en}</strong>
           </motion.div>
           <motion.div
@@ -728,7 +731,7 @@ function Hero({ locale }: { locale: Locale }) {
         >
           {KIT_PROMO.active ? (
             <a className="eyebrow eyebrow--promo" href="#kit">
-              <span className="eyebrow__badge">{KIT_PROMO.label}</span>
+              <span className="eyebrow__badge">{KIT_PROMO.label[locale]}</span>
               {tx(
                 locale,
                 `Le kit SOKAI à ${KIT_PROMO.discount.fr}`,
