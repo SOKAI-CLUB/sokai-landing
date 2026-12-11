@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getSiteMetadata } from "@/lib/site-metadata";
+import Clarity from "@/components/Clarity";
 import ClientBody from "./ClientBody";
 import "./globals.css";
 
@@ -56,7 +57,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }}
         />
       </head>
-      <ClientBody>{children}</ClientBody>
+      <ClientBody>
+        {children}
+        <Clarity />
+      </ClientBody>
     </html>
   );
 }

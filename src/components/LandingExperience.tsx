@@ -36,6 +36,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FaAndroid, FaApple } from "react-icons/fa";
 import { FaInstagram, FaTiktok, FaXTwitter, FaYoutube } from "react-icons/fa6";
+import { useShopUrl } from "@/lib/shop-link";
 
 const DOWNLOAD_URL = "https://linktr.ee/sokai_club";
 const DEMO_URL = "https://calendly.com/makses/sokai";
@@ -71,9 +72,11 @@ const KIT_VIDEOS = [
   poster: `${SHOP_VIDEO_CDN}/files/preview_images/${id}.thumbnail.0000000000_600x.jpg`,
 }));
 
-const getKitUrl = (locale: Locale, placement: string) =>
-  `https://shop.sokai.club${locale === "fr" ? "/fr" : ""}/products/smart-soccer-training-mat` +
-  `?utm_source=sokai.club&utm_medium=landing&utm_campaign=${KIT_PROMO.campaign[locale]}&utm_content=${placement}`;
+const useKitUrl = (locale: Locale) =>
+  useShopUrl(
+    `${locale === "fr" ? "/fr" : ""}/products/smart-soccer-training-mat`,
+    KIT_PROMO.campaign[locale],
+  );
 
 const getAppStoreUrl = (locale: Locale) =>
   locale === "fr"
@@ -303,6 +306,7 @@ function PhoneFrame({
 }
 
 function Nav({ locale }: { locale: Locale }) {
+  const getKitUrl = useKitUrl(locale);
   const [open, setOpen] = useState(false);
   const [clubMode, setClubMode] = useState(false);
 
@@ -374,7 +378,7 @@ function Nav({ locale }: { locale: Locale }) {
               </a>
               <a
                 className="nav-cta nav-cta--kit"
-                href={getKitUrl(locale, "nav")}
+                href={getKitUrl("nav")}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -392,7 +396,7 @@ function Nav({ locale }: { locale: Locale }) {
         {KIT_PROMO.active && (
           <a
             className="nav-kit-mobile"
-            href={getKitUrl(locale, "nav-mobile")}
+            href={getKitUrl("nav-mobile")}
             target="_blank"
             rel="noreferrer"
           >
@@ -427,7 +431,7 @@ function Nav({ locale }: { locale: Locale }) {
             {KIT_PROMO.active && (
               <a
                 className="mobile-nav__kit"
-                href={getKitUrl(locale, "mobile-nav")}
+                href={getKitUrl("mobile-nav")}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -459,6 +463,7 @@ function Nav({ locale }: { locale: Locale }) {
 }
 
 function PromoBar({ locale }: { locale: Locale }) {
+  const getKitUrl = useKitUrl(locale);
   const items = [
     `${KIT_PROMO.label[locale]} ${KIT_PROMO.discount[locale]}`,
     tx(locale, `Le kit SOKAI à ${KIT_PROMO.price.fr}`, `The SOKAI kit for ${KIT_PROMO.price.en}`),
@@ -470,7 +475,7 @@ function PromoBar({ locale }: { locale: Locale }) {
   return (
     <a
       className="promo-bar"
-      href={getKitUrl(locale, "promo-bar")}
+      href={getKitUrl("promo-bar")}
       target="_blank"
       rel="noreferrer"
       aria-label={tx(
@@ -535,7 +540,7 @@ function KitVideo({ src, poster, label }: { src: string; poster: string; label: 
 
 function KitPromo({ locale }: { locale: Locale }) {
   const reduceMotion = useReducedMotion();
-  const kitUrl = getKitUrl(locale, "kit-section");
+  const kitUrl = useKitUrl(locale)("kit-section");
 
   const boxItems = [
     {
@@ -712,6 +717,7 @@ function KitPromo({ locale }: { locale: Locale }) {
 }
 
 function Hero({ locale }: { locale: Locale }) {
+  const getKitUrl = useKitUrl(locale);
   const reduceMotion = useReducedMotion();
   const appStoreUrl = getAppStoreUrl(locale);
   const playStoreUrl = getPlayStoreUrl(locale);
@@ -765,7 +771,7 @@ function Hero({ locale }: { locale: Locale }) {
             <div className="hero__kit">
               <a
                 className="hero-kit-cta"
-                href={getKitUrl(locale, "hero")}
+                href={getKitUrl("hero")}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -1365,6 +1371,7 @@ function ClubSection({ locale }: { locale: Locale }) {
 }
 
 function FaqAndCta({ locale }: { locale: Locale }) {
+  const getKitUrl = useKitUrl(locale);
   const faqs = [
     [
       tx(locale, "De quoi un joueur a-t-il besoin ?", "What does a player need?"),
@@ -1428,7 +1435,7 @@ function FaqAndCta({ locale }: { locale: Locale }) {
             {KIT_PROMO.active && (
               <a
                 className="primary-action"
-                href={getKitUrl(locale, "final-cta")}
+                href={getKitUrl("final-cta")}
                 target="_blank"
                 rel="noreferrer"
               >
